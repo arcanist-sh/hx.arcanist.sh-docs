@@ -7,6 +7,42 @@ Set up continuous integration and deployment for your hx project.
 
 ## GitHub Actions
 
+### Use in CI
+
+[`arcanist-sh/setup-hx`](https://github.com/arcanist-sh/setup-hx) installs hx in one step, optionally installs a GHC through it, and caches the toolchain and downloaded packages between runs. A minimal workflow, `.github/workflows/ci.yml`:
+
+```yaml
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arcanist-sh/setup-hx@v1
+        with:
+          ghc-version: "9.10.3"
+      - run: hx build
+      - run: hx test
+```
+
+Inputs: `version` (default `latest`, or a version such as `0.11.0`), `ghc-version` (empty installs no GHC), `cache` (default `true`). It runs on Linux (x64, ARM64), macOS and Windows runners.
+
+To build with bhc instead of GHC, add [`arcanist-sh/setup-bhc`](https://github.com/arcanist-sh/setup-bhc), which installs bhc and the runtime libraries it links against (Linux x64 and macOS ARM64 runners):
+
+```yaml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arcanist-sh/setup-hx@v1
+      - uses: arcanist-sh/setup-bhc@v1
+      - run: hx lock
+      - run: hx build --backend bhc --native
+```
+
+The examples below use the same action.
+
 ### Basic Workflow
 
 Create `.github/workflows/ci.yml`:
@@ -28,7 +64,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install hx
-        run: curl -fsSL https://arcanist.sh/hx/install.sh | sh
+        uses: arcanist-sh/setup-hx@v1
 
       - name: Cache dependencies
         uses: actions/cache@v4
@@ -76,18 +112,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install hx (Unix)
-        if: runner.os != 'Windows'
-        run: curl -fsSL https://arcanist.sh/hx/install.sh | sh
-
-      - name: Install hx (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $Tag = (Invoke-RestMethod https://api.github.com/repos/arcanist-sh/hx/releases/latest).tag_name
-          Invoke-WebRequest -Uri "https://github.com/arcanist-sh/hx/releases/download/$Tag/hx-$Tag-x86_64-pc-windows-msvc.zip" -OutFile hx.zip
-          Expand-Archive hx.zip -DestinationPath hx-bin
-          Add-Content $env:GITHUB_PATH (Resolve-Path hx-bin).Path
+      - name: Install hx
+        uses: arcanist-sh/setup-hx@v1
 
       - name: Cache
         uses: actions/cache@v4
@@ -119,11 +145,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install hx
-        run: curl -fsSL https://arcanist.sh/hx/install.sh | sh
-
-      - name: Install GHC ${{ matrix.ghc }}
-        run: hx toolchain install --ghc ${{ matrix.ghc }}
+      - name: Install hx and GHC ${{ matrix.ghc }}
+        uses: arcanist-sh/setup-hx@v1
+        with:
+          ghc-version: ${{ matrix.ghc }}
 
       - name: Build
         run: hx build
@@ -159,7 +184,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install hx
-        run: curl -fsSL https://arcanist.sh/hx/install.sh | sh
+        uses: arcanist-sh/setup-hx@v1
 
       - name: Build release
         run: |
