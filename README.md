@@ -1,4 +1,6 @@
-# hx.arcanist.sh-docs
+<a href="https://docs.arcanist.sh/hx/">
+  <img src=".github/assets/banner.png" alt="hx docs at docs.arcanist.sh/hx: every hx command, documented.">
+</a>
 
 The documentation for [hx](https://github.com/arcanist-sh/hx), the whole Haskell toolchain in one
 fast binary, served at **[docs.arcanist.sh/hx](https://docs.arcanist.sh/hx/)**: installation and the
@@ -7,6 +9,8 @@ from Cabal or Stack, and working with AI agents.
 
 The product page, benchmarks and blog are on [arcanist.sh/hx](https://arcanist.sh/hx/) (in the
 arcanist.sh website repository).
+
+<p align="center"><a href="https://docs.arcanist.sh/hx/docs/commands/lock/"><img src=".github/assets/docs.png" alt="The hx lock page at docs.arcanist.sh/hx: synopsis, description and options, with the table of contents and the page outline beside it." width="760"></a></p>
 
 ## Working on it
 
